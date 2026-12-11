@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BKS - Busoro Koralink Saving</title>
+<meta name="description" content="Itsinda ryo kuzigama rya Busoro Koralink Saving (BKS).">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox=%220 0 64 64%22 width=%2264%22 height=%2264%22 role=%22img%22 aria-label=%22BKS%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%230b6b3a%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22none%22 stroke=%22%23f2b632%22 stroke-width=%223%22/%3E%3Cellipse cx=%2232%22 cy=%2222%22 rx=%2212%22 ry=%224.5%22 fill=%22%23f2b632%22/%3E%3Cpath d=%22M20 22v6c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5v-6%22 fill=%22none%22 stroke=%22%23f2b632%22 stroke-width=%222.5%22/%3E%3Ctext x=%2232%22 y=%2250%22 text-anchor=%22middle%22 font-family=%22system-ui,Arial,sans-serif%22 font-weight=%22800%22 font-size=%2215%22 fill=%22%23fff%22 letter-spacing=%221%22%3EBKS%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--g:#0b6b3a;--g2:#e8f5ee;--ink:#1a2320;--mut:#5d6b65;--line:#dbe4df;--bad:#b3261e;--warn:#b26a00;--bg:#f5f8f6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font-size:18px;letter-spacing:.3px}header small{display:block;opacity:.85;font-size:12px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px}h3{margin:14px 0 8px;font-size:16px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:11px 16px;background:var(--g);color:#fff;font-weight:600}
+button.sec{background:var(--g2);color:var(--g)}button.bad{background:#fdeceb;color:var(--bad)}
+button.sm{padding:6px 10px;font-size:13px}button:disabled{opacity:.55;cursor:default}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.tabs button{background:#fff;color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--g2);border-radius:10px;padding:12px}.stat span{display:block;font-size:13px;color:var(--mut)}
+.stat b{font-size:20px}.stat.w{background:#fff4e0}.stat.w b{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--g2);color:var(--g)}
+.pill.p{background:#fff4e0;color:var(--warn)}.pill.r{background:#fdeceb;color:var(--bad)}
+.msg{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:14px}.msg.e{background:#fdeceb;color:var(--bad)}.msg.o{background:var(--g2);color:var(--g)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}
+.hide{display:none!important}.mut{color:var(--mut);font-size:13px}.right{text-align:right}
+.auth{max-width:420px;margin:30px auto}
+.pw{position:relative}.pw input{padding-right:70px}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--g2);color:var(--g);padding:5px 10px;font-size:13px}
+.bar{height:12px;background:var(--g2);border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--g);border-radius:99px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.big{font-size:28px;font-weight:700}
+.chart{width:100%;height:auto;display:block}.chart text{font-size:11px;fill:var(--mut)}
+.note{background:#f0f7ff;color:#164a7a;padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0}
+@media print{header,.tabs,button,.noprint{display:none!important}body{background:#fff}.card{border:0}}
+.link{background:none;color:var(--g);padding:0;text-decoration:underline;font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <div class="row" style="gap:10px;flex-wrap:nowrap"><span id="hlogo"><svg viewBox="0 0 64 64" width="40" height="40" role="img" aria-label="BKS"><circle cx="32" cy="32" r="30" fill="#0b6b3a"/><circle cx="32" cy="32" r="30" fill="none" stroke="#f2b632" stroke-width="3"/><ellipse cx="32" cy="22" rx="12" ry="4.5" fill="#f2b632"/><path d="M20 22v6c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5v-6" fill="none" stroke="#f2b632" stroke-width="2.5"/><text x="32" y="50" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="15" fill="#fff" letter-spacing="1">BKS</text></svg></span><div><b>BKS</b><small>BUSORO KORALINK SAVING</small></div></div>
+  <div class="row"><span id="who" class="mut" style="color:#d6efe0"></span><button id="out" class="sec sm hide">Sohoka</button></div>
+</header>
+<main id="app"></main>
+
+<script>
+/* ====== IGENAMITERERE ====== */
+const SB_URL = "https://bfrbeigolfkielcabkop.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmcmJlaWdvbGZraWVsY2Fia29wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MDkwMDgsImV4cCI6MjEwNzk4NTAwOH0.Htye6_oRlsnfAK_uAE3x7pu8I1lGz0Q7495PsRK1pek";
+const MAIL_DOMAIN = "bks-members.com";   // username -> username@bks-members.com (nta email nyayo ikoreshwa)
+const LOGO_BIG = `<svg viewBox="0 0 64 64" width="84" height="84" role="img" aria-label="BKS"><circle cx="32" cy="32" r="30" fill="#0b6b3a"/><circle cx="32" cy="32" r="30" fill="none" stroke="#f2b632" stroke-width="3"/><ellipse cx="32" cy="22" rx="12" ry="4.5" fill="#f2b632"/><path d="M20 22v6c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5v-6" fill="none" stroke="#f2b632" stroke-width="2.5"/><text x="32" y="50" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="15" fill="#fff" letter-spacing="1">BKS</text></svg>`;
+const sb = supabase.createClient(SB_URL, SB_KEY);
+// client ya kabiri yo kwandikisha undi muntu bitavanyeho konti yawe uri kuriho
+const sb2 = supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"bks-reg-other"}});
+function addEyes(root){
+  (root||document).querySelectorAll('input[type=password]').forEach(i=>{
+    if(i.parentNode.classList.contains("pw")) return;
+    const w=document.createElement("div"); w.className="pw"; i.parentNode.insertBefore(w,i); w.appendChild(i);
+    const b=document.createElement("button"); b.type="button"; b.textContent="Rebe";
+    b.onclick=()=>{ const s=i.type==="password"; i.type=s?"text":"password"; b.textContent=s?"Hisha":"Rebe"; };
+    w.appendChild(b);
+  });
+}
+
+const KIND = {share:"Umugabane shingiro",saving:"Ubwizigame",penalty_charge:"Igihano cyashyizweho",penalty_paid:"Igihano cyishyuwe",
+  loan_given:"Inguzanyo yatanzwe",loan_repay:"Kwishyura inguzanyo",interest:"Inyungu y'inguzanyo",expense:"Ikiguzi",dividend:"Inyungu yagabanyijwe",ingoboka:"Ingoboka",ingoboka_out:"Ingoboka yatanzwe"};
+const MEMBER_KINDS = ["share","saving","ingoboka","penalty_paid","loan_repay","interest"];
+const IN = ["share","saving","penalty_paid","loan_repay","interest"], OUT = ["loan_given","expense","dividend"];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rwf = n => Math.round(Number(n)||0).toLocaleString("en-US") + " RWF";
+const dt = s => s ? new Date(s).toLocaleDateString("en-GB") : "";
+const app = $("#app");
+let S = {others:[],me:null, tab:"home", settings:{}, summary:null, tx:[], loans:[], members:[], pageMsg:""};
+
+const isStaff = () => S.me && ["admin","treasurer"].includes(S.me.role);
+const nameOf = id => (S.members.find(m=>m.id===id)||S.others.find(m=>m.id===id)||{}).full_name || (S.me&&S.me.id===id?S.me.full_name:"?");
+function msg(t,type){ return t ? `<div class="msg ${type||"e"}">${esc(t)}</div>` : ""; }
+function friendly(e){
+  const m = (e && e.message) || String(e);
+  if(/Invalid login/i.test(m)) return "Username cyangwa password si byo.";
+  if(/already registered|already been registered/i.test(m)) return "Iyi username isanzwe ikoreshwa. Hitamo indi.";
+  if(/Password should be/i.test(m)) return "Password igomba kuba nibura inyuguti 6.";
+  if(/rate limit/i.test(m)) return "Wagerageje inshuro nyinshi. Tegereza gato wongere ugerageze.";
+  if(/Email not confirmed/i.test(m)) return "Konti ntiyemejwe: Admin agomba kuzimya 'Confirm email' muri Supabase.";
+  return m;
+}
+
+/* ====== KWINJIRA / KWIYANDIKISHA ====== */
+function authView(mode,err,ok){
+  const reg = mode==="reg";
+  app.innerHTML = `<div class="card auth"><div style="text-align:center;margin-bottom:6px">${LOGO_BIG}<div style="font-weight:700;letter-spacing:.5px;margin-top:6px">BUSORO KORALINK SAVING</div></div><h2>${reg?"Iyandikishe muri BKS":"Injira muri BKS"}</h2>
+  ${msg(err)}${msg(ok,"o")}
+  <form id="af" autocomplete="on">
+    ${reg?`<label>Amazina yombi</label><input name="full_name" required>
+    <label>Telefoni</label><input name="phone" type="tel" inputmode="tel" required placeholder="07XXXXXXXX">
+    <label>Nimero y'irangamuntu</label><input name="national_id" inputmode="numeric" required>`:""}
+    <label>Username</label><input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.]+" autocapitalize="none" autocomplete="username" title="Inyuguti, imibare, _ cyangwa .">
+    <label>Password</label><input name="password" type="password" required minlength="6" autocomplete="${reg?"new-password":"current-password"}">
+    ${reg?`<label>Subiramo password</label><input name="password2" type="password" required minlength="6" autocomplete="new-password">`:""}
+    <div style="margin-top:14px"><button id="asub" style="width:100%">${reg?"Iyandikishe":"Injira"}</button></div>
+  </form>
+  <p class="mut" style="text-align:center">${reg?`Usanzwe ufite konti? <button class="link" id="sw">Injira</button>`:`Nta konti ufite? <button class="link" id="sw">Iyandikishe</button>`}</p>
+  ${reg?`<p class="mut">Nyuma yo kwiyandikisha, umuyobozi wa BKS agomba kukwemeza mbere yuko ubona amakuru y'ikimina.</p>`:""}</div>`;
+  addEyes($("#af"));
+  $("#sw").onclick = () => authView(reg?"login":"reg");
+  $("#af").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = Object.fromEntries(new FormData(ev.target));
+    const u = f.username.trim().toLowerCase();
+    const b = $("#asub"); b.disabled = true;
+    try{
+      if(reg){
+        if(f.password!==f.password2){ b.disabled=false; return authView("reg","Passwords ntizihuye."); }
+        const {data,error} = await sb.auth.signUp({email:`${u}@${MAIL_DOMAIN}`,password:f.password,
+          options:{data:{bks_username:u,full_name:f.full_name.trim(),phone:f.phone.trim(),national_id:f.national_id.trim()}}});
+        if(error) throw error;
+        if(!data.session){ b.disabled=false; return authView("login","","Konti yaremwe. Injira ukoresheje username na password yawe."); }
+      }else{
+        const {error} = await sb.auth.signInWithPassword({email:`${u}@${MAIL_DOMAIN}`,password:f.password});
+        if(error) throw error;
+      }
+      boot();
+    }catch(e){ b.disabled=false; authView(mode,friendly(e)); }
+  };
+}
+
+$("#out").onclick = async () => { await sb.auth.signOut(); S={me:null,tab:"home",settings:{},summary:null,tx:[],loans:[],members:[],pageMsg:""}; boot(); };
+
+/* ====== GUTANGIRA ====== */
+async function boot(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ $("#out").classList.add("hide"); $("#who").textContent=""; return authView("login"); }
+  const {data:me,error} = await sb.from("bks_members").select("*").eq("id",session.user.id).maybeSingle();
+  if(error){ return app.innerHTML = `<div class="card">${msg("Ntibishobotse gufungura amakuru: "+friendly(error))}</div>`; }
+  $("#out").classList.remove("hide");
+  if(!me){ return app.innerHTML = `<div class="card"><h2>Konti ntiruzura</h2><p>Umwirondoro wawe ntiwabonetse. Sohoka wiyandikishe bundi bushya, cyangwa ubaze umuyobozi.</p></div>`; }
+  S.me = me; $("#who").textContent = me.full_name;
+  if(me.status==="pending") return app.innerHTML = `<div class="card"><h2>Utegereje kwemezwa</h2><p>Murakoze kwiyandikisha, <b>${esc(me.full_name)}</b>. Umuyobozi wa BKS agomba kukwemeza mbere yuko ubona amakuru y'ikimina. Garuka nyuma gato.</p><button class="sec" onclick="boot()">Ongera urebe</button></div>`;
+  if(me.status==="suspended") return app.innerHTML = `<div class="card"><h2>Konti yahagaritswe</h2><p>Vugana n'umuyobozi wa BKS.</p></div>`;
+  await loadAll(); render();
+}
+async function loadAll(){
+  const q = [
+    sb.from("bks_settings").select("*"),
+    sb.rpc("bks_group_summary"),
+    sb.from("bks_transactions").select("*").order("created_at",{ascending:false}).limit(2000),
+    sb.from("bks_loans").select("*").order("requested_at",{ascending:false}),
+    sb.rpc("bks_active_members")
+  ];
+  if(isStaff()) q.push(sb.from("bks_members").select("*").order("created_at"));
+  S.others = [];
+  const r = await Promise.all(q);
+  S.settings = Object.fromEntries((r[0].data||[]).map(x=>[x.key,Number(x.value)]));
+  S.settingsRows = r[0].data||[];
+  S.summary = r[1].data || {};
+  S.tx = r[2].data || []; S.loans = r[3].data || [];
+  S.others = (r[4].data||[]);
+  S.members = isStaff() ? (r[5].data||[]) : [S.me];
+}
+
+/* ====== IBARWA ====== */
+function totalsFor(txs){
+  const c = txs.filter(t=>t.status==="confirmed"), sum = k => c.filter(t=>t.kind===k).reduce((a,t)=>a+Number(t.amount),0);
+  return {share:sum("share"), saving:sum("saving"), owed:sum("penalty_charge")-sum("penalty_paid"), loan:sum("loan_given")-sum("loan_repay"),
+          ingoboka:sum("ingoboka"), interest:sum("interest"), paidPen:sum("penalty_paid"), div:sum("dividend")};
+}
+function profitInfo(){
+  const s=S.summary||{}, profit=(+s.interest_total||0)+(+s.penalty_paid_total||0)-(+s.expense_total||0);
+  return {profit, base:+s.base_total||0};
+}
+function estDividend(base){ const p=profitInfo(); return p.base>0 && p.profit>0 ? p.profit*base/p.base : 0; }
+
+function render(){
+  const tabs = [["home","Ahabanza"],["pay","Menyesha kwishyura"],["loan","Inguzanyo"],["hist","Amateka"],["other","Andikisha undi muntu"],["acc","Konti yanjye"]];
+  if(isStaff()) tabs.push(["conf","Kwemeza"],["add","Andika igikorwa"],["mem","Abanyamuryango"],["rep","Raporo"],["set","Amategeko"]);
+  const pend = isStaff() ? S.tx.filter(t=>t.status==="pending"&&t.member_id!==S.me.id).length + S.loans.filter(l=>l.status==="requested").length : 0;
+  app.innerHTML = `<div class="tabs">${tabs.map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?"on":""}">${l}${k==="conf"&&pend?` (${pend})`:""}</button>`).join("")}</div>
+  ${msg(S.pageMsg,S.pageOk?"o":"e")}<div id="pane"></div>`;
+  S.pageMsg="";
+  app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render();});
+  ({home,pay,loan,hist,other,acc,conf,add,mem,rep,set}[S.tab]||home)();
+}
+const pane = h => $("#pane").innerHTML = h;
+function flash(t,ok){ S.pageMsg=t; S.pageOk=!!ok; render(); window.scrollTo(0,0); }
+
+const MONTHS=["Mut","Gas","Wer","Mat","Gic","Kam","Nya","Kan","Nze","Ukw","Ugu","Uku"];
+function savingsSeries(txs){
+  const c=txs.filter(t=>t.status==="confirmed"&&(t.kind==="share"||t.kind==="saving"));
+  const now=new Date(), out=[]; let run=0;
+  const key=d=>d.getFullYear()*12+d.getMonth();
+  const before=c.filter(t=>key(new Date(t.created_at))<key(now)-5).reduce((a,t)=>a+Number(t.amount),0); run=before;
+  for(let i=5;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1), k=key(d);
+    run+=c.filter(t=>key(new Date(t.created_at))===k).reduce((a,t)=>a+Number(t.amount),0); out.push({l:MONTHS[d.getMonth()],v:run}); }
+  return out;
+}
+function chartSvg(s){
+  const W=360,H=170,pad=26,max=Math.max(1,...s.map(x=>x.v)), bw=(W-pad*2)/s.length;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ubwizigame mu mezi 6 ashize">`+
+   s.map((x,i)=>{const h=Math.max(2,(H-50)*x.v/max), X=pad+i*bw+6, Y=H-24-h;
+     return `<rect x="${X}" y="${Y}" width="${bw-12}" height="${h}" rx="4" fill="#0b6b3a" opacity="${i===s.length-1?1:.55}"/>
+     <text x="${X+(bw-12)/2}" y="${H-8}" text-anchor="middle">${x.l}</text>
+     <text x="${X+(bw-12)/2}" y="${Y-4}" text-anchor="middle">${x.v>=1000?Math.round(x.v/1000)+"k":x.v}</text>`}).join("")+`</svg>`;
+}
+function loanStatus(l,txs){
+  const c=txs.filter(t=>t.status==="confirmed"&&t.loan_id===l.id);
+  const given=c.filter(t=>t.kind==="loan_given").reduce((a,t)=>a+Number(t.amount),0);
+  const repaid=c.filter(t=>t.kind==="loan_repay").reduce((a,t)=>a+Number(t.amount),0);
+  const intPaid=c.filter(t=>t.kind==="interest").reduce((a,t)=>a+Number(t.amount),0);
+  const gt=c.find(t=>t.kind==="loan_given"); if(!gt) return {given:0,out:0,intDue:0,monthly:0,due:null,repaid,intPaid,months:0};
+  const start=new Date(gt.confirmed_at||gt.created_at), now=new Date();
+  const months=Math.max(1,Math.ceil((now-start)/(30*864e5)));
+  const out=given-repaid, monthly=out*l.rate_monthly/100;
+  const intDue=Math.max(0, given*l.rate_monthly/100*Math.min(months,l.months) - intPaid);   // igereranyo
+  const due=new Date(start); due.setMonth(due.getMonth()+l.months);
+  return {given,out,monthly,intDue,due,repaid,intPaid,months,late:out>0&&now>due};
+}
+function myTx(){ return S.tx.filter(t=>t.member_id===S.me.id); }
+
+function home(){
+  const mine=myTx(), t=totalsFor(mine), sm=S.summary||{}, p=profitInfo();
+  const sv=S.settings.share_value||500, base=t.share+t.saving, due=Math.max(0,sv-t.share), pct=Math.min(100,Math.round(t.share/sv*100));
+  const pctGroup=p.base>0?(base/p.base*100):0;
+  const myLoans=S.loans.filter(l=>l.member_id===S.me.id&&l.status==="approved").map(l=>({l,s:loanStatus(l,mine)})).filter(x=>x.s.given>0&&x.s.out>0);
+  const pen=mine.filter(x=>x.status==="confirmed"&&x.kind==="penalty_charge").slice(0,5);
+  const pending=mine.filter(x=>x.status==="pending").length;
+  const recent=mine.filter(x=>x.status!=="pending").slice(0,4);
+  const ym=new Date().toISOString().slice(0,7), mxMonth=S.settings.max_shares_month||10;
+  const monthSaved=mine.filter(x=>x.kind==="saving"&&x.status!=="rejected"&&String(x.created_at).slice(0,7)===ym).reduce((a,x)=>a+Number(x.amount),0);
+  const ingPaid=mine.some(x=>x.kind==="ingoboka"&&x.status!=="rejected"&&String(x.created_at).slice(0,7)===ym);
+  const tips=[];
+  if(!ingPaid) tips.push(`Ingoboka y'uku kwezi (${rwf(S.settings.ingoboka||300)}) ntiratangwa.`);
+  if(due>0) tips.push(`Uracyeneye umugabane shingiro wa ${rwf(due)}.`);
+  if(t.owed>0) tips.push(`Ufite ibihano bya ${rwf(t.owed)}. Kubyishyura vuba bikurinda ibindi bihano.`);
+  myLoans.forEach(x=>{ if(x.s.late) tips.push(`Inguzanyo #${x.l.id} yarenze igihe. Ishyure kugira ngo wirinde igihano cya ${S.settings.loan_late_pct??5}%.`); });
+  if(!tips.length) tips.push("Ibintu byose biri neza. Komeza uzigame buri gihe, ni ko inyungu yawe izamuka.");
+  pane(`<div class="card"><h2>Muraho, ${esc(S.me.full_name)}</h2>
+  <div class="two"><div><span class="mut">Ubwizigame bwanjye bwose (umugabane + ubwizigame)</span><div class="big">${rwf(base)}</div>
+    <span class="mut">Ni ${pctGroup.toFixed(1)}% by'ubwizigame bwose bw'ikimina</span></div>
+   <div><span class="mut">Inyungu ishobora kukugeraho*</span><div class="big" style="color:var(--g)">${rwf(estDividend(base))}</div>
+    <span class="mut">Inyungu rusange y'ikimina: ${rwf(p.profit)}</span></div></div>
+  <div class="grid" style="margin-top:12px">
+    <div class="stat"><span>Imigabane mfite</span><b>${Math.round(base/sv)}</b></div>
+    <div class="stat"><span>Ubwizigame bw'uku kwezi</span><b>${rwf(monthSaved)} / ${rwf(mxMonth*sv)}</b></div>
+    <div class="stat ${ingPaid?"":"w"}"><span>Ingoboka y'uku kwezi (${rwf(S.settings.ingoboka||300)})</span><b>${ingPaid?"Yishyuwe":"Itarishyurwa"}</b></div></div>
+  ${pending?`<div class="note">Ufite ibikorwa ${pending} bitegereje kwemezwa n'umuyobozi.</div>`:""}
+  ${tips.map(x=>`<div class="note">${esc(x)}</div>`).join("")}</div>
+
+  <div class="two"><div class="card"><h3 style="margin-top:0">Umugabane shingiro</h3><div class="bar"><i style="width:${pct}%"></i></div>
+    <span class="mut">${rwf(t.share)} kuri ${rwf(sv)} (${pct}%)</span>
+    <h3>Ubwizigame mu mezi 6</h3>${chartSvg(savingsSeries(mine))}</div>
+  <div class="card"><h3 style="margin-top:0">Imibare yanjye</h3><div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="stat"><span>Umugabane</span><b>${rwf(t.share)}</b></div><div class="stat"><span>Ubwizigame</span><b>${rwf(t.saving)}</b></div>
+    <div class="stat"><span>Inguzanyo ufite</span><b>${rwf(t.loan)}</b></div><div class="stat ${t.owed>0?"w":""}"><span>Ibihano ugomba</span><b>${rwf(t.owed)}</b></div>
+    <div class="stat"><span>Inyungu nishyuye</span><b>${rwf(t.interest)}</b></div><div class="stat"><span>Inyungu nahawe</span><b>${rwf(t.div)}</b></div></div></div></div>
+
+  ${myLoans.length?`<div class="card"><h2>Inguzanyo zanjye zikora</h2>${myLoans.map(({l,s})=>`<div class="note" style="background:${s.late?"#fdeceb":"#f0f7ff"};color:${s.late?"var(--bad)":"#164a7a"}">
+    <b>Inguzanyo #${l.id}</b>: yatanzwe ${rwf(s.given)}, isigaye <b>${rwf(s.out)}</b>. Inyungu y'ukwezi: ${rwf(s.monthly)}. Inyungu isigaye kwishyurwa (igereranyo): ${rwf(s.intDue)}. Igihe cyo kurangiza: <b>${dt(s.due)}</b>${s.late?" (cyararenze)":""}.</div>`).join("")}</div>`:""}
+
+  ${pen.length?`<div class="card"><h2>Ibihano biheruka</h2><div class="scroll"><table><tr><th>Itariki</th><th>Impamvu</th><th class="right">Amafaranga</th></tr>${pen.map(x=>`<tr><td>${dt(x.created_at)}</td><td>${esc(x.note)}</td><td class="right">${rwf(x.amount)}</td></tr>`).join("")}</table></div></div>`:""}
+
+  <div class="card"><h2>Ibyabaye vuba</h2>${recent.length?`<div class="scroll"><table>${recent.map(x=>`<tr><td>${dt(x.created_at)}</td><td>${KIND[x.kind]}</td><td class="right">${rwf(x.amount)}</td><td><span class="pill ${x.status==="rejected"?"r":""}">${x.status==="confirmed"?"Yemejwe":"Yanzwe"}</span></td></tr>`).join("")}</table></div>`:`<p class="mut">Nta bikorwa biraba.</p>`}</div>
+
+  <div class="card"><h2>Ikimina cyose</h2><div class="grid">
+    <div class="stat"><span>Abanyamuryango</span><b>${sm.members??"-"}</b></div><div class="stat"><span>Amafaranga ari mu kimina</span><b>${rwf(sm.cash)}</b></div>
+    <div class="stat"><span>Inguzanyo ziri hanze</span><b>${rwf(sm.loans_out)}</b></div><div class="stat"><span>Inyungu y'inguzanyo</span><b>${rwf(sm.interest_total)}</b></div>
+    <div class="stat"><span>Ibihano byishyuwe</span><b>${rwf(sm.penalty_paid_total)}</b></div>
+    <div class="stat"><span>Ingoboka (ikigega)</span><b>${rwf(sm.ingoboka_balance)}</b></div>
+    <div class="stat"><span>Ashobora guhabwa inguzanyo</span><b>${rwf((sm.cash||0)-(sm.ingoboka_balance||0))}</b></div></div>
+  <p class="mut">* Igereranyo gishingiye ku nyungu iriho ubu (inyungu z'inguzanyo + ibihano byishyuwe − ibiguzi), kigabanywa hakurikijwe ubwizigame bwa buri wese. Ntabwo ari ingwate, kandi inteko rusange ni yo ifata umwanzuro wa nyuma.</p></div>`);
+}
+
+function acc(){
+  const t=totalsFor(myTx());
+  pane(`<div class="card"><h2>Konti yanjye</h2>
+  <table><tr><th>Amazina</th><td>${esc(S.me.full_name)}</td></tr><tr><th>Username</th><td>${esc(S.me.username)}</td></tr><tr><th>Telefoni</th><td>${esc(S.me.phone)}</td></tr>
+  <tr><th>Inshingano</th><td>${{member:"Umunyamuryango",treasurer:"Umubitsi",admin:"Perezida"}[S.me.role]}</td></tr><tr><th>Yinjiye</th><td>${dt(S.me.created_at)}</td></tr></table>
+  <div class="row noprint" style="margin-top:12px"><button class="sec" onclick="window.print()">Shyira raporo yanjye ku mpapuro / PDF</button></div></div>
+  <div class="card noprint"><h2>Hindura password</h2><form id="cp"><label>Password nshya</label><input name="p1" type="password" minlength="6" required autocomplete="new-password">
+  <label>Subiramo</label><input name="p2" type="password" minlength="6" required autocomplete="new-password"><div style="margin-top:14px"><button>Hindura</button></div></form></div>`);
+  addEyes($("#cp"));
+  $("#cp").onsubmit=async ev=>{ ev.preventDefault(); const f=Object.fromEntries(new FormData(ev.target));
+    if(f.p1!==f.p2) return flash("Passwords ntizihuye.");
+    const {error}=await sb.auth.updateUser({password:f.p1}); if(error) return flash(friendly(error)); flash("Password yahinduwe.",true); };
+}
+
+function pay(){
+  pane(`<div class="card"><h2>Menyesha ko wishyuye</h2>
+  <p class="mut">Banza wohereze amafaranga kuri konti/MoMo y'ikimina, hanyuma wuzuze hano. Umubitsi azabigenzura akemeza.</p>
+  <form id="pf"><label>Ni nde wishyuriye?</label>
+  <select name="member_id"><option value="${S.me.id}">Njyewe</option>${S.others.filter(m=>m.id!==S.me.id).map(m=>`<option value="${m.id}">${esc(m.full_name)}</option>`).join("")}</select>
+  <label>Ni iki wishyuye?</label>
+  <select name="kind">${MEMBER_KINDS.map(k=>`<option value="${k}">${KIND[k]}</option>`).join("")}</select>
+  <div id="shw" class="hide"><label>Imigabane ushaka kugura (buri umwe ${rwf(S.settings.share_value||500)})</label><select id="shn"></select><div class="mut" id="shinfo"></div></div>
+  <div id="lw" class="hide"><label>Ni iy'inguzanyo ihe?</label><select name="loan_id"><option value="">-</option>${S.loans.filter(l=>l.status==="approved").map(l=>`<option value="${l.id}">#${l.id} - ${rwf(l.amount)} (${esc(nameOf(l.member_id))})</option>`).join("")}</select></div>
+  <label>Amafaranga (RWF)</label><input name="amount" type="number" min="1" step="1" required inputmode="numeric">
+  <label>Ikimenyetso cyo kwishyura (nimero ya MoMo transaction, itariki...)</label><input name="note" required>
+  <div style="margin-top:14px"><button>Ohereza</button></div></form></div>`);
+  const kk=$("#pf select[name=kind]"), mb=$("#pf select[name=member_id]"), am=$("#pf input[name=amount]");
+  const sv=S.settings.share_value||500, mx=S.settings.max_shares_month||10;
+  const syncKind=()=>{ const k=kk.value; $("#lw").classList.toggle("hide",!["loan_repay","interest"].includes(k)); $("#shw").classList.toggle("hide",k!=="saving");
+    am.readOnly=false;
+    if(k==="saving"){
+      const ym=new Date().toISOString().slice(0,7);
+      const used=S.tx.filter(t=>t.member_id===mb.value&&t.kind==="saving"&&t.status!=="rejected"&&String(t.created_at).slice(0,7)===ym).reduce((a,t)=>a+Number(t.amount),0);
+      const left=Math.max(0,mx-Math.round(used/sv)); $("#shn").innerHTML=left?Array.from({length:left},(_,i)=>`<option value="${i+1}">${i+1} (${rwf((i+1)*sv)})</option>`).join(""):`<option value="">-</option>`;
+      $("#shinfo").textContent=left?`Uku kwezi umaze kwizigama ${rwf(used)}. Ushobora kongeraho imigabane igera kuri ${left} (ntarengwa ${mx} = ${rwf(mx*sv)} ku kwezi).`:`Imigabane ntarengwa y'uku kwezi (${mx}) yuzuye.`;
+      am.value=left?sv:""; am.readOnly=true;
+    } else if(k==="ingoboka"){ am.value=S.settings.ingoboka||300; am.readOnly=true; }
+    else if(k==="share"){ am.value=sv; }
+  };
+  kk.onchange=mb.onchange=syncKind; $("#shn").onchange=()=>{ am.value=(+$("#shn").value||0)*sv; };
+  kk.value="saving"; syncKind();
+  $("#pf").onsubmit = async ev => {
+    ev.preventDefault(); const f=Object.fromEntries(new FormData(ev.target)); const b=ev.target.querySelector("button"); b.disabled=true;
+    const {error}=await sb.from("bks_transactions").insert({member_id:f.member_id,created_by:S.me.id,loan_id:f.loan_id?+f.loan_id:null,kind:f.kind,amount:+f.amount,note:f.note.trim()+(f.member_id!==S.me.id?" (byoherejwe na "+S.me.full_name+")":""),status:"pending"});
+    if(error){ b.disabled=false; return flash(friendly(error)); }
+    await loadAll(); S.tab="hist"; flash("Byoherejwe. Utegereje ko umuyobozi abyemeza.",true);
+  };
+}
+
+function loan(){
+  const t = totalsFor(S.tx.filter(x=>x.member_id===S.me.id)), base=t.share+t.saving, max=base*3;
+  const mine = S.loans.filter(l=>l.member_id===S.me.id);
+  pane(`<div class="card"><h2>Gusaba inguzanyo</h2>
+  <p class="mut">Inyungu: ${S.settings.loan_rate??2}% ku kwezi. Inguzanyo igomba kwemezwa n'inteko rusange. Umubare ntarengwa uteganijwe: inshuro 3 z'umugabane n'ubwizigame bwawe (${rwf(max)}).</p>
+  <form id="lf"><label>Amafaranga ukeneye (RWF)</label><input name="amount" type="number" min="1000" step="100" required>
+  <label>Amezi yo kwishyura</label><input name="months" type="number" min="1" max="12" value="3" required>
+  <label>Icyo agiye gukoreshwa</label><input name="purpose" required>
+  <div style="margin-top:14px"><button>Saba</button></div></form></div>
+  <div class="card"><h2>Kubara inguzanyo (calculator)</h2><div class="row"><div><label>Amafaranga</label><input id="c1" type="number" value="50000" min="1000" step="1000"></div><div><label>Amezi</label><input id="c2" type="number" value="3" min="1" max="12"></div></div><div id="cr" class="note"></div></div>
+  <div class="card"><h2>Inguzanyo zanjye</h2>${mine.length?`<div class="scroll"><table><tr><th>Itariki</th><th>Amafaranga</th><th>Amezi</th><th>Inyungu</th><th>Imiterere</th></tr>
+  ${mine.map(l=>`<tr><td>${dt(l.requested_at)}</td><td>${rwf(l.amount)}</td><td>${l.months}</td><td>${l.rate_monthly}%</td><td><span class="pill ${l.status==="requested"?"p":l.status==="rejected"?"r":""}">${{requested:"Itegereje",approved:"Yemejwe",rejected:"Yanzwe",repaid:"Yishyuwe"}[l.status]}</span></td></tr>`).join("")}</table></div>`:`<p class="mut">Nta nguzanyo urasaba.</p>`}</div>`);
+  const calc=()=>{ const a=+$("#c1").value||0, m=+$("#c2").value||1, r=S.settings.loan_rate??2, i=a*r/100*m;
+    $("#cr").innerHTML=`Inyungu yose: <b>${rwf(i)}</b> (${r}% ku kwezi × ${m}). Wazishyura yose hamwe: <b>${rwf(a+i)}</b>, ni ukuvuga <b>${rwf((a+i)/m)}</b> ku kwezi.`; };
+  $("#c1").oninput=$("#c2").oninput=calc; calc();
+  $("#lf").onsubmit = async ev => {
+    ev.preventDefault(); const f=Object.fromEntries(new FormData(ev.target)); const b=ev.target.querySelector("button"); b.disabled=true;
+    if(+f.amount>max){ b.disabled=false; return flash(`Ntushobora gusaba arenga ${rwf(max)}.`); }
+    const {error}=await sb.from("bks_loans").insert({member_id:S.me.id,amount:+f.amount,months:+f.months,rate_monthly:S.settings.loan_rate??2,purpose:f.purpose.trim()});
+    if(error){ b.disabled=false; return flash(friendly(error)); }
+    await loadAll(); flash("Ubusabe bwoherejwe. Bwiyemeza mu nama rusange.",true);
+  };
+}
+
+function txTable(list,showMember){
+  if(!list.length) return `<p class="mut">Nta bikorwa biraboneka.</p>`;
+  return `<div class="scroll"><table><tr><th>Itariki</th>${showMember?"<th>Umunyamuryango</th>":""}<th>Igikorwa</th><th class="right">Amafaranga</th><th>Imiterere</th><th>Icyitonderwa</th></tr>
+  ${list.map(t=>`<tr><td>${dt(t.created_at)}</td>${showMember?`<td>${esc(nameOf(t.member_id))}</td>`:""}<td>${KIND[t.kind]}</td><td class="right">${rwf(t.amount)}</td>
+  <td><span class="pill ${t.status==="pending"?"p":t.status==="rejected"?"r":""}">${{pending:"Itegereje",confirmed:"Yemejwe",rejected:"Yanzwe"}[t.status]}</span></td><td>${esc(t.note)}</td></tr>`).join("")}</table></div>`;
+}
+function hist(){ pane(`<div class="card"><h2>Amateka y'ibikorwa byanjye</h2>${txTable(S.tx.filter(t=>t.member_id===S.me.id||t.created_by===S.me.id),true)}</div>`); }
+
+
+function other(){
+  pane(`<div class="card"><h2>Andikisha undi muntu</h2>
+  <p class="mut">Ushobora kwandikisha undi muntu muri BKS. Umuyobozi agomba kumwemeza mbere yuko yinjira. Mumubwire username na password mwamushyiriyeho. Nyuma yo kwemezwa, ushobora kumwishyurira ubwizigame ukoresheje "Menyesha kwishyura".</p>
+  <form id="of"><label>Amazina yombi</label><input name="full_name" required>
+  <label>Telefoni</label><input name="phone" type="tel" required>
+  <label>Nimero y'irangamuntu</label><input name="national_id" inputmode="numeric" required>
+  <label>Username</label><input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.]+" autocapitalize="none" autocomplete="off">
+  <label>Password</label><input name="password" type="password" required minlength="6" autocomplete="new-password">
+  <div style="margin-top:14px"><button>Andikisha</button></div></form></div>`);
+  addEyes($("#of"));
+  $("#of").onsubmit = async ev => {
+    ev.preventDefault(); const f=Object.fromEntries(new FormData(ev.target)); const b=ev.target.querySelector("button"); b.disabled=true;
+    const u=f.username.trim().toLowerCase();
+    const {error}=await sb2.auth.signUp({email:`${u}@${MAIL_DOMAIN}`,password:f.password,
+      options:{data:{bks_username:u,full_name:f.full_name.trim(),phone:f.phone.trim(),national_id:f.national_id.trim()}}});
+    await sb2.auth.signOut().catch(()=>{});
+    if(error){ b.disabled=false; return flash(friendly(error)); }
+    flash(f.full_name.trim()+" yandikishijwe. Utegereje ko umuyobozi amwemeza.",true);
+  };
+}
+
+/* ====== ABAYOBOZI ====== */
+async function decideTx(id,status){
+  const {error}=await sb.from("bks_transactions").update({status}).eq("id",id);
+  if(error) return flash(friendly(error)); await loadAll(); flash(status==="confirmed"?"Byemejwe.":"Byanzwe.",true);
+}
+async function decideLoan(id,ok){
+  const l=S.loans.find(x=>x.id===id);
+  const {error}=await sb.from("bks_loans").update({status:ok?"approved":"rejected",decided_at:new Date().toISOString(),decided_by:S.me.id}).eq("id",id);
+  if(error) return flash(friendly(error));
+  if(ok){ const r=await sb.from("bks_transactions").insert({member_id:l.member_id,created_by:S.me.id,kind:"loan_given",amount:l.amount,loan_id:l.id,note:"Inguzanyo #"+l.id+" yemejwe n'inteko",status:"pending"});
+    if(r.error) return flash(friendly(r.error)); }
+  await loadAll(); flash(ok?"Inguzanyo yemejwe. Igikorwa cyo kuyitanga gitegereje undi muyobozi ukyemeza.":"Inguzanyo yanzwe.",true);
+}
+function conf(){
+  const pt = S.tx.filter(t=>t.status==="pending"), rl = S.loans.filter(l=>l.status==="requested");
+  pane(`<div class="card"><h2>Inguzanyo zisabwa</h2>${rl.length?`<div class="scroll"><table><tr><th>Itariki</th><th>Umunyamuryango</th><th>Amafaranga</th><th>Amezi</th><th>Impamvu</th><th></th></tr>
+  ${rl.map(l=>`<tr><td>${dt(l.requested_at)}</td><td>${esc(nameOf(l.member_id))}</td><td>${rwf(l.amount)}</td><td>${l.months}</td><td>${esc(l.purpose)}</td>
+  <td class="row"><button class="sm" data-la="${l.id}">Emeza</button><button class="sm bad" data-lr="${l.id}">Anga</button></td></tr>`).join("")}</table></div>
+  <p class="mut">Emeza gusa nyuma y'uko inteko rusange ibyemeje.</p>`:`<p class="mut">Nta nguzanyo zitegereje.</p>`}</div>
+  <div class="card"><h2>Ibikorwa bitegereje kwemezwa</h2>${pt.length?`<div class="scroll"><table><tr><th>Itariki</th><th>Umunyamuryango</th><th>Igikorwa</th><th class="right">Amafaranga</th><th>Icyitonderwa</th><th></th></tr>
+  ${pt.map(t=>`<tr><td>${dt(t.created_at)}</td><td>${esc(nameOf(t.member_id))}</td><td>${KIND[t.kind]}</td><td class="right">${rwf(t.amount)}</td><td>${esc(t.note)}</td>
+  <td>${t.member_id===S.me.id?`<span class="mut">Undi muyobozi agomba kwemeza</span>`:t.created_by===S.me.id?`<span class="mut">Wawanditse: undi muyobozi agomba kwemeza</span>`:`<div class="row"><button class="sm" data-ta="${t.id}">Emeza</button><button class="sm bad" data-tr="${t.id}">Anga</button></div>`}</td></tr>`).join("")}</table></div>`:`<p class="mut">Nta bikorwa bitegereje.</p>`}</div>`);
+  app.querySelectorAll("[data-ta]").forEach(b=>b.onclick=()=>decideTx(+b.dataset.ta,"confirmed"));
+  app.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>decideTx(+b.dataset.tr,"rejected"));
+  app.querySelectorAll("[data-la]").forEach(b=>b.onclick=()=>decideLoan(+b.dataset.la,true));
+  app.querySelectorAll("[data-lr]").forEach(b=>b.onclick=()=>decideLoan(+b.dataset.lr,false));
+}
+
+function add(){
+  const act = S.members.filter(m=>m.status==="active"), st=S.settings;
+  const kinds = Object.keys(KIND);
+  pane(`<div class="card"><h2>Andika igikorwa</h2>
+  <p class="mut">Igikorwa wandika gitegereza ko undi muyobozi akemeza. Kosora ikosa wandika igikorwa gishya cy'amafaranga mabi (urugero -500).</p>
+  <form id="af2"><label>Umunyamuryango</label><select name="member_id">${act.map(m=>`<option value="${m.id}">${esc(m.full_name)} (${esc(m.username)})</option>`).join("")}</select>
+  <label>Ubwoko</label><select name="kind" id="kk">${kinds.map(k=>`<option value="${k}">${KIND[k]}</option>`).join("")}</select>
+  <div id="presets" class="row" style="margin-top:8px"><span class="mut">Ibihano byihuse:</span>
+    <button type="button" class="sec sm" data-p="late_fee">Gutinda gutanga ${rwf(st.late_fee)}</button>
+    <button type="button" class="sec sm" data-p="absence_fee">Kudaterana inama ${rwf(st.absence_fee)}</button>
+    <button type="button" class="sec sm" data-p="lateness_fee">Gutinda mu nama ${rwf(st.lateness_fee)}</button>
+    <button type="button" class="sec sm" id="qi">Ingoboka ${rwf(st.ingoboka)}</button></div>
+  <label>Amafaranga (RWF)</label><input name="amount" id="am" type="number" step="1" required>
+  <label>Icyitonderwa (impamvu, itariki y'inama...)</label><input name="note" id="nt" required>
+  <div style="margin-top:14px"><button>Andika</button></div></form></div>`);
+  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ $("#kk").value="penalty_charge"; $("#am").value=st[b.dataset.p]; $("#nt").value=b.textContent.replace(/\s*[\d,]+ RWF/,"")+" - "+new Date().toLocaleDateString("en-GB"); });
+  $("#qi").onclick=()=>{ $("#kk").value="ingoboka"; $("#am").value=st.ingoboka; $("#nt").value="Ingoboka y'ukwezi - "+new Date().toLocaleDateString("en-GB"); };
+  $("#af2").onsubmit = async ev => {
+    ev.preventDefault(); const f=Object.fromEntries(new FormData(ev.target)); const b=ev.target.querySelector("button"); b.disabled=true;
+    const {error}=await sb.from("bks_transactions").insert({member_id:f.member_id,created_by:S.me.id,kind:f.kind,amount:+f.amount,note:f.note.trim(),status:"pending"});
+    if(error){ b.disabled=false; return flash(friendly(error)); }
+    await loadAll(); flash("Byanditswe. Bitegereje undi muyobozi ubyemeza.",true);
+  };
+}
+
+async function setMember(id,patch){
+  const {error}=await sb.from("bks_members").update(patch).eq("id",id);
+  if(error) return flash(friendly(error)); await loadAll(); flash("Byahinduwe.",true);
+}
+function mem(){
+  pane(`<div class="card"><h2>Abanyamuryango (${S.members.length})</h2><div class="scroll"><table><tr><th>Amazina</th><th>Username</th><th>Telefoni</th><th>Irangamuntu</th><th>Inshingano</th><th>Imiterere</th><th></th></tr>
+  ${S.members.map(m=>`<tr><td>${esc(m.full_name)}</td><td>${esc(m.username)}</td><td>${esc(m.phone)}</td><td>${esc(m.national_id)}</td>
+  <td>${S.me.role==="admin"&&m.id!==S.me.id?`<select data-role="${m.id}"><option value="member"${m.role==="member"?" selected":""}>Umunyamuryango</option><option value="treasurer"${m.role==="treasurer"?" selected":""}>Umubitsi</option><option value="admin"${m.role==="admin"?" selected":""}>Perezida</option></select>`:{member:"Umunyamuryango",treasurer:"Umubitsi",admin:"Perezida"}[m.role]}</td>
+  <td><span class="pill ${m.status==="pending"?"p":m.status==="suspended"?"r":""}">${{pending:"Itegereje",active:"Ari muri BKS",suspended:"Yahagaritswe"}[m.status]}</span></td>
+  <td>${m.id===S.me.id?"":m.status!=="active"?`<button class="sm" data-st="active" data-id="${m.id}">Emeza</button>`:`<button class="sm bad" data-st="suspended" data-id="${m.id}">Hagarika</button>`}</td></tr>`).join("")}</table></div></div>`);
+  app.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>setMember(b.dataset.id,{status:b.dataset.st}));
+  app.querySelectorAll("[data-role]").forEach(s=>s.onchange=()=>setMember(s.dataset.role,{role:s.value}));
+}
+
+function rep(){
+  const p=profitInfo(), act=S.members.filter(m=>m.status==="active");
+  const rows = act.map(m=>{ const t=totalsFor(S.tx.filter(x=>x.member_id===m.id)); return {m,t,est:estDividend(t.share+t.saving)}; });
+  pane(`<div class="card"><h2>Raporo y'ikimina</h2>
+  <div class="grid"><div class="stat"><span>Amafaranga ari mu kimina</span><b>${rwf(S.summary.cash)}</b></div>
+  <div class="stat"><span>Inyungu y'inguzanyo</span><b>${rwf(S.summary.interest_total)}</b></div>
+  <div class="stat"><span>Ibihano byishyuwe</span><b>${rwf(S.summary.penalty_paid_total)}</b></div>
+  <div class="stat"><span>Ibiguzi</span><b>${rwf(S.summary.expense_total)}</b></div>
+  <div class="stat"><span>Ikigega cy'ingoboka</span><b>${rwf(S.summary.ingoboka_balance)}</b></div>
+  <div class="stat"><span>Inyungu rusange (net)</span><b>${rwf(p.profit)}</b></div></div>
+  <h3>Buri munyamuryango</h3><div class="scroll"><table><tr><th>Amazina</th><th class="right">Umugabane</th><th class="right">Ubwizigame</th><th class="right">Inguzanyo</th><th class="right">Ibihano bisigaye</th><th class="right">Inyungu (igereranyo)</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(r.m.full_name)}</td><td class="right">${rwf(r.t.share)}</td><td class="right">${rwf(r.t.saving)}</td><td class="right">${rwf(r.t.loan)}</td><td class="right">${rwf(r.t.owed)}</td><td class="right">${rwf(r.est)}</td></tr>`).join("")}</table></div>
+  <div class="row" style="margin-top:12px"><button class="sec" id="csv">Manura CSV</button></div></div>
+  <div class="card"><h2>Ibikorwa byose</h2>${txTable(S.tx.slice(0,200),true)}</div>`);
+  $("#csv").onclick=()=>{
+    const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+    const lines=[["Amazina","Umugabane","Ubwizigame","Inguzanyo","Ibihano bisigaye","Inyungu"].map(q).join(",")].concat(rows.map(r=>[r.m.full_name,r.t.share,r.t.saving,r.t.loan,r.t.owed,Math.round(r.est)].map(q).join(",")));
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\n")],{type:"text/csv"})); a.download="BKS-raporo-"+new Date().toISOString().slice(0,10)+".csv"; a.click();
+  };
+}
+
+function set(){
+  pane(`<div class="card"><h2>Amategeko y'ikimina</h2><p class="mut">Guhindura bisaba ko inteko rusange ibyemeza. Ibi byuzuzwa mu bikorwa byihuse no mu nguzanyo nshya.</p>
+  <form id="sf">${S.settingsRows.map(r=>`<label>${esc(r.label)}</label><input name="${esc(r.key)}" type="number" step="any" min="0" value="${r.value}" ${S.me.role==="admin"?"":"disabled"}>`).join("")}
+  ${S.me.role==="admin"?`<div style="margin-top:14px"><button>Bika</button></div>`:`<p class="mut">Perezida gusa ni we uhindura amategeko.</p>`}</form></div>`);
+  $("#sf").onsubmit = async ev => {
+    ev.preventDefault(); const f=Object.fromEntries(new FormData(ev.target));
+    for(const [k,v] of Object.entries(f)){ const {error}=await sb.from("bks_settings").update({value:+v}).eq("key",k); if(error) return flash(friendly(error)); }
+    await loadAll(); flash("Amategeko yabitswe.",true);
+  };
+}
+
+/* Kohereza form bikore hose (ndetse no mu "preview" itemera form.submit): tuyobora kanda na Enter ubwacu */
+function runForm(f){ if(f.reportValidity()&&f.onsubmit) f.onsubmit({preventDefault(){},target:f}); }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("form button"); if(!b||b.type==="button"||b.disabled) return; e.preventDefault(); runForm(b.form); });
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.matches&&e.target.matches("form input")){ e.preventDefault(); runForm(e.target.form); } });
+sb.auth.onAuthStateChange(()=>{});
+boot();
+</script>
+</body>
+</html>
